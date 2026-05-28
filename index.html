@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design Decision Principles — Wiom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+:root{
+  /* bg */
+  --wiom-bg-default:#FAF9FC;
+  --wiom-bg-subtle:#F1EDF7;
+  --wiom-bg-muted:#E8E4F0;
+  --wiom-bg-disabled:#D7D3E0;
+  --wiom-bg-inverse:#161021;
+  --wiom-bg-selected:#FFCCED;
+  --wiom-bg-brand:#D9008D;
+  --wiom-bg-brand-hover:#C00080;
+  --wiom-bg-brand-pressed:#A30070;
+  --wiom-bg-brand-subtle:#FFE5F6;
+  --wiom-bg-brand-bold:#443152;
+  --wiom-bg-positive-subtle:#E1FAED;
+  --wiom-bg-positive:#008043;
+  --wiom-bg-critical-subtle:#FFE5E7;
+  --wiom-bg-warning-subtle:#FFE9A1;
+  --wiom-bg-info-subtle:#F1E5FF;
+  --wiom-bg-info:#6D17CE;
+  /* text */
+  --wiom-text-default:#161021;
+  --wiom-text-subtle:#5C5570;
+  --wiom-text-disabled:#A7A1B2;
+  --wiom-text-inverse:#FAF9FC;
+  --wiom-text-selected:#D9008D;
+  --wiom-text-brand:#D9008D;
+  --wiom-text-brand-hover:#C00080;
+  --wiom-text-on-brand:#FFFFFF;
+  --wiom-text-positive:#008043;
+  --wiom-text-critical:#D92130;
+  --wiom-text-info:#6D17CE;
+  /* stroke */
+  --wiom-stroke-default:#E8E4F0;
+  --wiom-stroke-subtle:#D7D3E0;
+  --wiom-stroke-strong:#473F55;
+  --wiom-stroke-selected:#D9008D;
+  --wiom-stroke-brand:#FFB2E4;
+  --wiom-stroke-brand-focus:#D9008D;
+  /* icon */
+  --wiom-icon-non-action:#A7A1B2;
+  --wiom-icon-action:#352D42;
+  --wiom-icon-brand:#D9008D;
+  --wiom-icon-inverse:#FAF9FC;
+  /* radius */
+  --wiom-radius-tiny:4px;
+  --wiom-radius-small:8px;
+  --wiom-radius-medium:12px;
+  --wiom-radius-large:16px;
+  --wiom-radius-xlarge:24px;
+  --wiom-radius-full:9999px;
+  /* shadow */
+  --wiom-shadow-sm:0 1px 3px 0 rgba(0,0,0,0.15);
+  --wiom-shadow-md:0 2px 6px 0 rgba(0,0,0,0.15);
+  /* space */
+  --wiom-space-4:4px; --wiom-space-8:8px; --wiom-space-12:12px;
+  --wiom-space-16:16px; --wiom-space-24:24px; --wiom-space-32:32px;
+  --wiom-space-40:40px; --wiom-space-48:48px; --wiom-space-64:64px;
+  --wiom-space-72:72px; --wiom-space-84:84px; --wiom-space-96:96px;
+  --wiom-space-120:120px; --wiom-space-160:160px;
+  /* stroke widths */
+  --wiom-stroke-small:1px;
+  --wiom-stroke-medium:2px;
+  /* type */
+  --wiom-type-display-xl:3.75rem;
+  --wiom-type-display-lg:3rem;
+  --wiom-type-display-md:2.5rem;
+  --wiom-type-heading-xl:2rem;
+  --wiom-type-heading-lg:1.5rem;
+  --wiom-type-heading-md:1.25rem;
+  --wiom-type-title-lg:1.25rem;
+  --wiom-type-title-sm:1rem;
+  --wiom-type-body-lg:1rem;
+  --wiom-type-body-md:0.875rem;
+  --wiom-type-body-sm:0.75rem;
+  --wiom-type-label-lg:1rem;
+  --wiom-type-label-md:0.875rem;
+  --wiom-type-label-sm:0.75rem;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Noto Sans', system-ui, sans-serif;
+  background:var(--wiom-bg-default);
+  color:var(--wiom-text-default);
+  font-size:var(--wiom-type-body-md);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Layout primitives */
+.container{
+  max-width:1360px;
+  margin-inline:auto;
+}
+.container-narrow{
+  max-width:760px;
+  margin-inline:auto;
+}
+.section{padding-block:var(--wiom-space-96);}
+@media (max-width:1023px){
+  .section{padding-inline:var(--wiom-space-24);}
+}
+@media (max-width:767px){
+  .section{padding-inline:var(--wiom-space-16);}
+  .section{padding-block:var(--wiom-space-64);}
+}
+
+/* ============ TOP NAV ============ */
+.topnav{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:var(--wiom-bg-default);
+  border-bottom:var(--wiom-stroke-small) solid var(--wiom-stroke-subtle);
+  padding-block:var(--wiom-space-16);
+}
+.topnav-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--wiom-space-24);
+}
+@media (max-width:1023px){.topnav-inner{padding-inline:var(--wiom-space-24);}}
+@media (max-width:767px){.topnav-inner{padding-inline:var(--wiom-space-16);}}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:var(--wiom-space-12);
+}
+.brand-mark{
+  width:32px;height:32px;
+  background:var(--wiom-bg-brand);
+  border-radius:var(--wiom-radius-small);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--wiom-text-on-brand);
+  font-weight:700;
+  font-size:var(--wiom-type-label-md);
+}
+.brand-name{
+  font-size:var(--wiom-type-title-sm);
+  font-weight:700;
+  color:var(--wiom-text-default);
+}
+.brand-doc{
+  font-size:var(--wiom-type-label-md);
+  font-weight:600;
+  color:var(--wiom-text-subtle);
+  padding-left:var(--wiom-space-12);
+  border-left:var(--wiom-stroke-small) solid var(--wiom-stroke-subtle);
+  margin-left:var(--wiom-space-4);
+}
+.nav-meta{
+  display:flex;
+  gap:var(--wiom-space-16);
+  align-items:center;
+  font-size:var(--wiom-type-label-md);
+  color:var(--wiom-text-subtle);
+}
+.version-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--wiom-space-4);
+  padding:6px 10px;
+  background:var(--wiom-bg-brand-subtle);
+  color:var(--wiom-text-brand);
+  border-radius:var(--wiom-radius-full);
+  font-size:var(--wiom-type-label-sm);
+  font-weight:600;
+}
+@media (max-width:767px){
+  .nav-meta{display:none;}
+  .brand-doc{display:none;}
+}
+
+/* ============ HERO ============ */
+.hero{
+  background:var(--wiom-bg-brand-bold);
+  color:var(--wiom-text-inverse);
+  padding-block:var(--wiom-space-120) var(--wiom-space-96);
+}
+@media (max-width:1023px){.hero{padding-inline:var(--wiom-space-24);padding-block:var(--wiom-space-84) var(--wiom-space-64);}}
+@media (max-width:767px){.hero{padding-inline:var(--wiom-space-16);padding-block:var(--wiom-space-64) var(--wiom-space-48);}}
+.hero-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:var(--wiom-space-32);
+  max-width:1360px;
+  margin-inline:auto;
+}
+@media (max-width:767px){.hero-grid{grid-template-columns:1fr;gap:var(--wiom-space-24);}}
+.hero-main{grid-column:span 8;}
+.hero-aside{grid-column:span 4;align-self:end;}
+@media (max-width:767px){
+  .hero-main{grid-column:1/-1;}
+  .hero-aside{grid-column:1/-1;}
+}
+.hero-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--wiom-space-8);
+  font-size:var(--wiom-type-label-md);
+  font-weight:600;
+  letter-spacing:0.04em;
+  color:var(--wiom-bg-selected);
+  margin-bottom:var(--wiom-space-24);
+}
+.hero-eyebrow .dot{
+  width:6px;height:6px;border-radius:var(--wiom-radius-full);
+  background:var(--wiom-bg-brand);
+}
+.hero h1{
+  font-size:var(--wiom-type-display-xl);
+  line-height:1.05;
+  letter-spacing:-0.025em;
+  font-weight:700;
+  margin-bottom:var(--wiom-space-24);
+}
+@media (max-width:1023px){.hero h1{font-size:var(--wiom-type-display-lg);}}
+@media (max-width:767px){.hero h1{font-size:var(--wiom-type-display-md);}}
+.hero-lede{
+  font-size:var(--wiom-type-body-lg);
+  line-height:1.55;
+  color:rgba(255,255,255,0.78);
+  max-width:560px;
+}
+.hero-stats{
+  display:flex;
+  flex-direction:column;
+  gap:var(--wiom-space-16);
+  border-left:var(--wiom-stroke-medium) solid var(--wiom-bg-brand);
+  padding-left:var(--wiom-space-24);
+}
+.hero-stat-num{
+  font-size:var(--wiom-type-display-md);
+  font-weight:700;
+  color:var(--wiom-text-inverse);
+  letter-spacing:-0.02em;
+  line-height:1;
+}
+.hero-stat-label{
+  font-size:var(--wiom-type-body-md);
+  color:rgba(255,255,255,0.7);
+}
+
+/* ============ META STRIP ============ */
+.meta-strip{
+  background:var(--wiom-bg-subtle);
+  border-bottom:var(--wiom-stroke-small) solid var(--wiom-stroke-default);
+  padding-block:var(--wiom-space-16);
+}
+.meta-strip-inner{
+  display:flex;
+  gap:var(--wiom-space-32);
+  flex-wrap:wrap;
+  font-size:var(--wiom-type-label-md);
+  color:var(--wiom-text-subtle);
+}
+@media (max-width:1023px){.meta-strip-inner{padding-inline:var(--wiom-space-24);}}
+@media (max-width:767px){.meta-strip-inner{padding-inline:var(--wiom-space-16);}}
+.meta-strip-inner span strong{
+  color:var(--wiom-text-default);
+  font-weight:600;
+}
+
+/* ============ SECTION HEADER ============ */
+.section-head{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:var(--wiom-space-32);
+  margin-bottom:var(--wiom-space-48);
+}
+.section-head-label{grid-column:span 3;}
+.section-head-content{grid-column:span 9;}
+@media (max-width:767px){
+  .section-head{grid-template-columns:1fr;gap:var(--wiom-space-16);}
+  .section-head-label,.section-head-content{grid-column:1/-1;}
+}
+.section-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--wiom-space-8);
+  font-size:var(--wiom-type-label-md);
+  font-weight:600;
+  letter-spacing:0.04em;
+  color:var(--wiom-text-brand);
+  text-transform:uppercase;
+}
+.section-tag .material-icons{font-size:18px;}
+.section-title{
+  font-size:var(--wiom-type-heading-xl);
+  line-height:1.2;
+  letter-spacing:-0.01em;
+  font-weight:700;
+  color:var(--wiom-text-default);
+  margin-bottom:var(--wiom-space-12);
+}
+.section-sub{
+  font-size:var(--wiom-type-body-lg);
+  color:var(--wiom-text-subtle);
+  max-width:640px;
+  line-height:1.55;
+}
+
+/* ============ PRINCIPLE CARDS ============ */
+.principle-grid{
+  display:flex;
+  flex-direction:column;
+  gap:var(--wiom-space-16);
+}
+.principle-card{
+  background:var(--wiom-bg-default);
+  border:var(--wiom-stroke-small) solid var(--wiom-stroke-subtle);
+  border-radius:var(--wiom-radius-large);
+  padding:var(--wiom-space-32);
+  display:grid;
+  grid-template-columns:80px 1fr;
+  gap:var(--wiom-space-24);
+}
+@media (max-width:767px){
+  .principle-card{
+    grid-template-columns:1fr;
+    padding:var(--wiom-space-24);
+    gap:var(--wiom-space-16);
+  }
+}
+.principle-num-block{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:var(--wiom-space-8);
+}
+.principle-num{
+  font-size:var(--wiom-type-display-md);
+  font-weight:700;
+  line-height:1;
+  color:var(--wiom-text-brand);
+  letter-spacing:-0.02em;
+}
+.principle-num-label{
+  font-size:var(--wiom-type-label-sm);
+  font-weight:600;
+  letter-spacing:0.06em;
+  color:var(--wiom-text-subtle);
+  text-transform:uppercase;
+}
+.principle-body{
+  display:flex;
+  flex-direction:column;
+  gap:var(--wiom-space-12);
+}
+.principle-title{
+  font-size:var(--wiom-type-heading-md);
+  font-weight:700;
+  color:var(--wiom-text-default);
+  letter-spacing:-0.005em;
+  line-height:1.3;
+}
+.principle-source{
+  font-size:var(--wiom-type-label-md);
+  color:var(--wiom-text-subtle);
+  font-style:italic;
+}
+.principle-question{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--wiom-space-8);
+  font-size:var(--wiom-type-label-md);
+  font-weight:600;
+  color:var(--wiom-text-brand);
+  padding-top:var(--wiom-space-4);
+}
+.principle-question .material-icons{font-size:18px;}
+.principle-desc{
+  font-size:var(--wiom-type-body-lg);
+  color:var(--wiom-text-subtle);
+  line-height:1.6;
+}
+.principle-test{
+  display:flex;
+  gap:var(--wiom-space-12);
+  background:var(--wiom-bg-subtle);
+  border-radius:var(--wiom-radius-medium);
+  padding:var(--wiom-space-16);
+  margin-top:var(--wiom-space-4);
+}
+.principle-test .material-icons{
+  color:var(--wiom-icon-brand);
+  font-size:20px;
+  flex-shrink:0;
+}
+.principle-test-text{
+  font-size:var(--wiom-type-body-md);
+  color:var(--wiom-text-default);
+  line-height:1.5;
+}
+.principle-test-text strong{
+  font-weight:700;
+  color:var(--wiom-text-brand);
+  margin-right:var(--wiom-space-4);
+}
+
+/* ============ TIE-BREAKER TABLE ============ */
+.tb-table{
+  background:var(--wiom-bg-default);
+  border:var(--wiom-stroke-small) solid var(--wiom-stroke-subtle);
+  border-radius:var(--wiom-radius-large);
+  overflow:hidden;
+  margin-bottom:var(--wiom-space-48);
+}
+.tb-header{
+  background:var(--wiom-bg-subtle);
+  padding:var(--wiom-space-16) var(--wiom-space-24);
+  display:grid;
+  grid-template-columns:1fr 1.6fr;
+  gap:var(--wiom-space-24);
+  font-size:var(--wiom-type-label-sm);
+  font-weight:600;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--wiom-text-subtle);
+}
+.tb-row{
+  display:grid;
+  grid-template-columns:1fr 1.6fr;
+  gap:var(--wiom-space-24);
+  padding:var(--wiom-space-16) var(--wiom-space-24);
+  border-top:var(--wiom-stroke-small) solid var(--wiom-stroke-default);
+  align-items:center;
+}
+.tb-row .tb-name{
+  display:flex;
+  align-items:center;
+  gap:var(--wiom-space-12);
+  font-size:var(--wiom-type-label-lg);
+  font-weight:600;
+  color:var(--wiom-text-default);
+}
+.tb-row .tb-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:28px;height:28px;
+  padding-inline:var(--wiom-space-8);
+  background:var(--wiom-bg-brand-subtle);
+  color:var(--wiom-text-brand);
+  border-radius:var(--wiom-radius-full);
+  font-size:var(--wiom-type-label-sm);
+  font-weight:700;
+}
+.tb-row .tb-q{
+  font-size:var(--wiom-type-body-md);
+  color:var(--wiom-text-subtle);
+  font-style:italic;
+}
+@media (max-width:767px){
+  .tb-header,.tb-row{grid-template-columns:1fr;gap:var(--wiom-space-8);padding:var(--wiom-space-16);}
+}
+
+/* ============ WIELD CALLOUT ============ */
+.wield{
+  background:var(--wiom-bg-brand-subtle);
+  border-radius:var(--wiom-radius-large);
+  padding:var(--wiom-space-48);
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:var(--wiom-space-32);
+}
+@media (max-width:767px){
+  .wield{grid-template-columns:1fr;padding:var(--wiom-space-24);gap:var(--wiom-space-24);}
+}
+.wield-head{grid-column:span 4;}
+.wield-head .material-icons{
+  color:var(--wiom-icon-brand);
+  font-size:32px;
+  margin-bottom:var(--wiom-space-12);
+}
+.wield-head-title{
+  font-size:var(--wiom-type-heading-lg);
+  font-weight:700;
+  color:var(--wiom-text-default);
+  margin-bottom:var(--wiom-space-12);
+  line-height:1.25;
+}
+.wield-head-desc{
+  font-size:var(--wiom-type-body-md);
+  color:var(--wiom-text-subtle);
+  line-height:1.55;
+}
+.wield-list{grid-column:span 8;}
+@media (max-width:767px){.wield-head,.wield-list{grid-column:1/-1;}}
+.wield-q{
+  display:grid;
+  grid-template-columns:32px 1fr auto;
+  align-items:flex-start;
+  gap:var(--wiom-space-16);
+  padding-block:var(--wiom-space-16);
+  border-top:var(--wiom-stroke-small) solid var(--wiom-stroke-brand);
+}
+.wield-q:first-child{border-top:none;padding-top:0;}
+.wield-q:last-child{padding-bottom:0;}
+.wield-q-num{
+  font-size:var(--wiom-type-label-lg);
+  font-weight:700;
+  color:var(--wiom-text-brand);
+  line-height:1.5;
+}
+.wield-q-text{
+  font-size:var(--wiom-type-body-lg);
+  color:var(--wiom-text-default);
+  line-height:1.5;
+}
+.wield-q-tag{
+  font-size:var(--wiom-type-label-sm);
+  font-weight:600;
+  color:var(--wiom-text-brand);
+  padding:4px 10px;
+  background:var(--wiom-bg-default);
+  border-radius:var(--wiom-radius-full);
+  white-space:nowrap;
+}
+@media (max-width:767px){
+  .wield-q{grid-template-columns:32px 1fr;}
+  .wield-q-tag{grid-column:2;justify-self:start;margin-top:var(--wiom-space-4);}
+}
+
+/* ============ ORIGIN CASE ============ */
+.origin{
+  background:var(--wiom-bg-default);
+  border:var(--wiom-stroke-small) solid var(--wiom-stroke-subtle);
+  border-left:4px solid var(--wiom-bg-brand);
+  border-radius:0 var(--wiom-radius-large) var(--wiom-radius-large) 0;
+  padding:var(--wiom-space-32) var(--wiom-space-40);
+}
+@media (max-width:767px){.origin{padding:var(--wiom-space-24);}}
+.origin-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--wiom-space-8);
+  font-size:var(--wiom-type-label-sm);
+  font-weight:600;
+  letter-spacing:0.06em;
+  color:var(--wiom-text-brand);
+  text-transform:uppercase;
+  margin-bottom:var(--wiom-space-12);
+}
+.origin-tag .material-icons{font-size:16px;}
+.origin-title{
+  font-size:var(--wiom-type-heading-md);
+  font-weight:700;
+  color:var(--wiom-text-default);
+  margin-bottom:var(--wiom-space-16);
+}
+.origin-desc{
+  font-size:var(--wiom-type-body-lg);
+  color:var(--wiom-text-subtle);
+  line-height:1.55;
+  margin-bottom:var(--wiom-space-24);
+}
+.origin-list{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:var(--wiom-space-12);
+}
+.origin-list li{
+  display:grid;
+  grid-template-columns:40px 1fr;
+  gap:var(--wiom-space-12);
+  align-items:baseline;
+  font-size:var(--wiom-type-body-md);
+  color:var(--wiom-text-default);
+  line-height:1.55;
+}
+.origin-list-num{
+  font-weight:700;
+  color:var(--wiom-text-brand);
+  font-size:var(--wiom-type-label-md);
+}
+
+/* ============ FOOTER ============ */
+.footer{
+  background:var(--wiom-bg-brand-bold);
+  color:var(--wiom-text-inverse);
+  padding-block:var(--wiom-space-48);
+}
+@media (max-width:1023px){.footer{padding-inline:var(--wiom-space-24);}}
+@media (max-width:767px){.footer{padding-inline:var(--wiom-space-16);}}
+.footer-inner{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:var(--wiom-space-32);
+  align-items:center;
+}
+.footer-brand{
+  grid-column:span 6;
+  display:flex;
+  align-items:center;
+  gap:var(--wiom-space-12);
+}
+.footer-meta{
+  grid-column:span 6;
+  text-align:right;
+  font-size:var(--wiom-type-body-md);
+  color:rgba(255,255,255,0.6);
+}
+@media (max-width:767px){
+  .footer-brand,.footer-meta{grid-column:1/-1;text-align:left;}
+}
+.footer-mark{
+  width:32px;height:32px;
+  background:var(--wiom-bg-brand);
+  border-radius:var(--wiom-radius-small);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--wiom-text-on-brand);
+  font-weight:700;
+  font-size:var(--wiom-type-label-md);
+}
+.footer-text{
+  font-size:var(--wiom-type-body-md);
+  color:rgba(255,255,255,0.6);
+}
+.footer-text strong{color:var(--wiom-text-inverse);font-weight:600;}
+
+/* spacing between sections that share bg */
+.section + .section{padding-top:0;}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP NAV ============ -->
+<nav class="topnav">
+  <div class="container topnav-inner">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <div class="brand-name">Wiom Design</div>
+      <div class="brand-doc">Decision Framework</div>
+    </div>
+    <div class="nav-meta">
+      <span class="version-chip">
+        <span class="material-icons" style="font-size:14px;">bolt</span>
+        v2.0
+      </span>
+      <span>Updated 27 May 2026</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-main">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        Decision Framework
+      </div>
+      <h1>Design Decision Principles</h1>
+      <p class="hero-lede">A working framework for taking tough calls when design and product teams misalign on user-facing decisions. Five lenses to think with. Four tie-breakers to decide with.</p>
+    </div>
+    <div class="hero-aside">
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">05</div>
+          <div class="hero-stat-label">Thinking lenses</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">04</div>
+          <div class="hero-stat-label">Tie-breakers</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">03</div>
+          <div class="hero-stat-label">Questions to wield</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ META STRIP ============ -->
+<section class="meta-strip">
+  <div class="container meta-strip-inner">
+    <span><strong>Author</strong> &nbsp; Rukmum Vatsalya</span>
+    <span><strong>Version</strong> &nbsp; 2.0</span>
+    <span><strong>Status</strong> &nbsp; Active</span>
+    <span><strong>Audience</strong> &nbsp; Design × Product</span>
+  </div>
+</section>
+
+<!-- ============ SECTION A: LENSES ============ -->
+<section class="section">
+  <div class="container-narrow">
+    <div class="section-head">
+      <div class="section-head-label">
+        <div class="section-tag">
+          <span class="material-icons">visibility</span>
+          Section A
+        </div>
+      </div>
+      <div class="section-head-content">
+        <h2 class="section-title">Five Lenses — how to think</h2>
+        <p class="section-sub">These shape how you frame any user-facing decision before debate begins.</p>
+      </div>
+    </div>
+
+    <div class="principle-grid">
+
+      <!-- 01 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">01</div>
+          <div class="principle-num-label">Lens</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">The customer doesn't read org charts</div>
+          <div class="principle-source">Amazon — working backward from the customer</div>
+          <div class="principle-desc">Most bad rules exist because of internal politics: finance pushed back, ops can't support it, two teams couldn't agree. The customer should never feel any of this. If a rule only makes sense when you know the org chart, it's a leak.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> Would this rule exist with infinite budget and zero internal politics? If no, hide it from the screen.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">02</div>
+          <div class="principle-num-label">Lens</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Belief compounds, conversion doesn't</div>
+          <div class="principle-source">Trust literature · NPS · Wiom chat philosophy</div>
+          <div class="principle-desc">The chain is trust → repeated behavior → LTV. Conversion is just the moment trust crosses a threshold. Every design call that wins a metric but erodes belief is borrowing from the future at high interest.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> Name the specific belief this decision builds or breaks. Vague "LTV impact" claims lose fights.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">03</div>
+          <div class="principle-num-label">Lens</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Optimize the job, not the funnel</div>
+          <div class="principle-source">Christensen — Jobs To Be Done</div>
+          <div class="principle-desc">Users don't want to convert. They hire your product to get a job done. Funnel metrics measure your machine, not the job. A flow can have great step-three conversion and still leave the customer's job unfinished — and they leave.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> Restate as "does this help the customer do [job] better?" If not, it's business optimization in disguise.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">04</div>
+          <div class="principle-num-label">Lens</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Consistency beats cleverness</div>
+          <div class="principle-source">Apple HIG · Material · Stripe — every design system</div>
+          <div class="principle-desc">Each clever exception costs the user a re-learn. Consistency builds mental models for free. Over a year, consistency wins by a landslide — but each individual exception always looks worth it in the moment. That's the trap.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> What if this rule applied to every screen? If chaos, don't do it on one screen either.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">05</div>
+          <div class="principle-num-label">Lens</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Defaults are the product</div>
+          <div class="principle-source">Linear · Apple · Notion</div>
+          <div class="principle-desc">80%+ of users live in the default. Most cross-team fights are actually fights about edge cases. Design the modal default with conviction first; debate exceptions separately so they don't hijack the main call.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> What's the best default for the modal customer? Decide that, then handle exceptions in a separate, smaller conversation.</div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION B: TIE-BREAKERS ============ -->
+<section class="section" style="background:var(--wiom-bg-subtle);">
+  <div class="container-narrow">
+    <div class="section-head">
+      <div class="section-head-label">
+        <div class="section-tag">
+          <span class="material-icons">how_to_vote</span>
+          Section B
+        </div>
+      </div>
+      <div class="section-head-content">
+        <h2 class="section-title">Four Tie-Breakers — how to decide</h2>
+        <p class="section-sub">Each one answers a different question. No overlap. Use the one that fits the situation.</p>
+      </div>
+    </div>
+
+    <!-- Quick reference table -->
+    <div class="tb-table">
+      <div class="tb-header">
+        <div>Tie-breaker</div>
+        <div>Question it answers</div>
+      </div>
+      <div class="tb-row">
+        <div class="tb-name"><span class="tb-num">06</span> Reversibility wins</div>
+        <div class="tb-q">Can I walk back from this?</div>
+      </div>
+      <div class="tb-row">
+        <div class="tb-name"><span class="tb-num">07</span> Asymmetric bets</div>
+        <div class="tb-q">If I'm wrong, which direction hurts more?</div>
+      </div>
+      <div class="tb-row">
+        <div class="tb-name"><span class="tb-num">08</span> Test, don't argue</div>
+        <div class="tb-q">Can I replace this debate with data?</div>
+      </div>
+      <div class="tb-row">
+        <div class="tb-name"><span class="tb-num">09</span> Disagree, decide, move</div>
+        <div class="tb-q">How do we close the debate?</div>
+      </div>
+    </div>
+
+    <div class="principle-grid">
+
+      <!-- 06 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">06</div>
+          <div class="principle-num-label">Tie-breaker</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Reversibility wins</div>
+          <div class="principle-source">Bezos — one-way vs. two-way doors</div>
+          <div class="principle-question">
+            <span class="material-icons">help_outline</span>
+            Can I walk back from this?
+          </div>
+          <div class="principle-desc">When the call is genuinely unclear, choose the direction you can undo cheaply. Extending a discount and ending it later is easy. Excluding plans and adding them back later is a trust catastrophe.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> Which direction is cheaper to undo in three months?</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">07</div>
+          <div class="principle-num-label">Tie-breaker</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Asymmetric bets</div>
+          <div class="principle-source">Pre-mortem · Kahneman</div>
+          <div class="principle-question">
+            <span class="material-icons">help_outline</span>
+            If I'm wrong, which direction hurts more?
+          </div>
+          <div class="principle-desc">The cost of being wrong is almost never symmetric. When both options are reversible, the one with the cheaper failure story wins. Most teams underweight this because they imagine being right, not being wrong.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> Run a pre-mortem on each direction. Pick the one where the worst-case story costs less in trust, money, or time.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">08</div>
+          <div class="principle-num-label">Tie-breaker</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Test, don't argue</div>
+          <div class="principle-source">Lean · Linear · Stripe</div>
+          <div class="principle-question">
+            <span class="material-icons">help_outline</span>
+            Can I replace this debate with data?
+          </div>
+          <div class="principle-desc">When the debate becomes "your gut vs. my gut," more debate won't resolve it — cheap data will. A 200-user test beats a two-hour meeting. Most product orgs argue when they should be measuring.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> What's the smallest version we can ship to ~5% of users to settle this in a week?</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="principle-card">
+        <div class="principle-num-block">
+          <div class="principle-num">09</div>
+          <div class="principle-num-label">Tie-breaker</div>
+        </div>
+        <div class="principle-body">
+          <div class="principle-title">Disagree, decide, move</div>
+          <div class="principle-source">Bezos — disagree and commit</div>
+          <div class="principle-question">
+            <span class="material-icons">help_outline</span>
+            How do we close the debate?
+          </div>
+          <div class="principle-desc">The cost of a slow decision is almost always higher than the cost of a wrong reversible one. After fair debate, the decision-rights owner calls it, and everyone ships it like they own it. Re-litigating in Slack the next week kills more product than any bad call ever does.</div>
+          <div class="principle-test">
+            <span class="material-icons">check_circle</span>
+            <div class="principle-test-text"><strong>Test —</strong> 24–48 hour timebox. Owner decides. Revisit only with new data, not new opinions.</div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ WIELD ============ -->
+<section class="section">
+  <div class="container-narrow">
+
+    <div class="section-head">
+      <div class="section-head-label">
+        <div class="section-tag">
+          <span class="material-icons">campaign</span>
+          In Practice
+        </div>
+      </div>
+      <div class="section-head-content">
+        <h2 class="section-title">How to wield this in the room</h2>
+        <p class="section-sub">Don't recite principles — that loses every meeting. Instead, when a fight starts, ask one of three surgical questions.</p>
+      </div>
+    </div>
+
+    <div class="wield">
+      <div class="wield-head">
+        <span class="material-icons">forum</span>
+        <div class="wield-head-title">The three questions</div>
+        <div class="wield-head-desc">Used carefully, these resolve roughly 80% of design–product standoffs without it feeling like a fight.</div>
+      </div>
+      <div class="wield-list">
+        <div class="wield-q">
+          <div class="wield-q-num">Q1</div>
+          <div class="wield-q-text">"What's the customer-facing explanation for this rule in one Hindi sentence?"</div>
+          <div class="wield-q-tag">Forces 01 + 04</div>
+        </div>
+        <div class="wield-q">
+          <div class="wield-q-num">Q2</div>
+          <div class="wield-q-text">"Which direction is reversible — and if both are, which mistake hurts more?"</div>
+          <div class="wield-q-tag">Forces 06 + 07</div>
+        </div>
+        <div class="wield-q">
+          <div class="wield-q-num">Q3</div>
+          <div class="wield-q-text">"What belief does this build or break?"</div>
+          <div class="wield-q-tag">Forces 02</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ ORIGIN CASE ============ -->
+<section class="section" style="padding-top:0;">
+  <div class="container-narrow">
+    <div class="origin">
+      <div class="origin-tag">
+        <span class="material-icons">history_edu</span>
+        Origin Case
+      </div>
+      <div class="origin-title">PAYG coupon migration</div>
+      <div class="origin-desc">Product wanted to exclude 56 and 84-day plans from migration discount to protect monthly-plan value. Design pushed for all plans, citing consistency and LTV. Applying the framework:</div>
+      <ul class="origin-list">
+        <li><span class="origin-list-num">01 →</span><span>Internal margin logic was leaking onto the customer screen.</span></li>
+        <li><span class="origin-list-num">04 →</span><span>Visible inconsistency with no acceptable customer-facing explanation.</span></li>
+        <li><span class="origin-list-num">06 →</span><span>Excluding-then-adding is one-way; including-then-ending is two-way.</span></li>
+        <li><span class="origin-list-num">07 →</span><span>Wrong direction A loses some margin per long-plan user; wrong direction B loses trust at scale plus CC-call volume spike. B is far more expensive.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="footer-mark">W</div>
+      <div class="footer-text"><strong>Wiom Design</strong> &nbsp;·&nbsp; Decision Framework v2.0</div>
+    </div>
+    <div class="footer-meta">
+      Refines as real cases test it. Principles that don't hold get sharpened or dropped.
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
